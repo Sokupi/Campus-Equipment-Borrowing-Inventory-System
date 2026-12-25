@@ -266,8 +266,13 @@ public class DashboardFrame extends JFrame {
         txModel.setRowCount(0);
         for (BorrowTransaction tx : manager.getTransactions()) {
             txModel.addRow(new Object[]{
-                tx.getTxId(), tx.getBorrowerName(), tx.getEquipment().getItemName(),
-                tx.getBorrowDate(), tx.getDueDate(), tx.getStatus(), tx.getReturnCondition()
+                tx.getTxId(),
+                tx.getBorrowerName(),
+                tx.getEquipment().getItemName(),
+                tx.getBorrowDate() == null ? "-" : tx.getBorrowDate().toString(),
+                tx.getDueDate() == null ? "-" : tx.getDueDate().toString(),
+                tx.getStatus(),
+                tx.getReturnCondition()
             });
         }
     }

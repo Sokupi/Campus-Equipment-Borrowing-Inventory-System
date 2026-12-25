@@ -69,15 +69,15 @@ public class InventoryManager {
         @return Generated transaction ID if successful; null if the equipment is invalid or out of stock
     */
     public String createBorrowRequest(String borrowerName, Equipment equipment, int days) {
-        // CONDITION: Reject if equipment is missing or out of stock
-        if (equipment == null || equipment.getAvailableQty() <= 0) {
+        // CONDITION: Validate borrower name, equipment availability, and loan duration (1–14 days)
+        if (borrowerName == null || borrowerName.trim().isEmpty() || equipment == null || equipment.getAvailableQty() <= 0 || days < 1 || days > 14) {
             return null;
         }
         
         String datePart = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")); // Grabs today's date and formats it
         String txId = String.format("EQP-%s-%03d", datePart, txCounter++); // Formats the ID
+        BorrowTransaction tx = new BorrowTransaction(txId, borrowerName.trim(), equipment, days);
 
-        BorrowTransaction tx = new BorrowTransaction(txId, borrowerName, equipment, LocalDate.now().plusDays(days));
         transactions.add(tx);
         return txId;
     }
@@ -96,7 +96,7 @@ public class InventoryManager {
             if (tx.getTxId().equals(txId) && "Pending".equals(tx.getStatus())) {
                 // CONDITION: Attempt to reduce available stock by 1 before activating
                 if (tx.getEquipment().decrementStock()) {
-                    tx.setStatus("Active");
+                    tx.startLoan();
                     return true;
                 }
             }
