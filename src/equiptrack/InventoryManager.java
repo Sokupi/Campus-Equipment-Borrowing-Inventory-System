@@ -41,6 +41,7 @@ public class InventoryManager {
 
         @return true if the equipment was successfully added; false if details are invalid missing or a duplicate code already exists
      */
+
     public boolean addEquipment(String code, String name, String category, int qty) {
         // CONDITION: Validate required fields and positive quantity
         if (code.isEmpty() || name.isEmpty() || qty <= 0) 
@@ -112,6 +113,11 @@ public class InventoryManager {
         @return true if an active or overdue transaction was found and processed; false if the transaction was not found or cannot be returned
     */
     public boolean processReturn(String txId, String condition) {
+        // CONDITION: Only allows equipments that are good
+        if (!"Good".equals(condition) && !"Damaged".equals(condition)) {
+            return false;
+        }
+
         // ITERATION: Search through all recorded transactions
         for (BorrowTransaction tx : transactions) {
             String st = tx.getStatus();
@@ -120,8 +126,12 @@ public class InventoryManager {
             if (tx.getTxId().equals(txId) && ("Active".equals(st) || "Overdue".equals(st))) {
                 tx.setStatus("Returned");
                 tx.setReturnCondition(condition);
-                tx.getEquipment().incrementStock();
                 
+                // CONDITION: Checks if the equipment is in good condition.
+                if ("Good".equals(condition)) {
+                    tx.getEquipment().incrementStock();
+                }
+
                 return true;
             }
         }
